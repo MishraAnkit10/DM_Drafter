@@ -1,0 +1,58 @@
+Ankit Mishra
++1 (513)-208-8210 | mishra4@mail.uc.edu | Cincinnati | LinkedIn | Portfolio | GitHub | Tableau
+
+============================================================
+EDUCATION
+============================================================
+University of Cincinnati, Carl H. Lindner College of Business — Cincinnati, Ohio
+Master of Science, Business Analytics (August 2025 – August 2026)
+GPA: 4.0
+
+Dr. APJ Abdul Kalam Technical University — India
+Bachelor of Technology, Computer Science Engineering (June 2018 – July 2022)
+GPA: 3.6
+
+============================================================
+ACADEMIC PROJECTS
+============================================================
+Ather Electric | Marketing Data Analysis
+- Crafted a comprehensive GTM plan for a new family scooter, offering strategic insights for Ather Energy to explore opportunities in the electric 2-wheeler market.
+- Honored with the Stoa Charter by industry leaders Mr. Bhupesh Pangti, Vice President of Supply Chain at Swiggy, and Ms. Sricheta Das, Head of Partnership and Strategic Alliance at Creditbee.
+
+Time Series Forecasting of U.S. Residential Construction Spending | Forecasting Future
+- Developed an end-to-end time series forecasting pipeline in Python (Prophet, ARIMA, Seasonal Naive, Drift) on 275 months of U.S. Census Bureau residential construction spending data, achieving a best-model MAPE of 20.45%.
+- Designed a reproducible Quarto pipeline covering STL decomposition, KPSS testing, log-variance stabilization, residual diagnostics, and 12-month forward forecasts with prediction intervals.
+
+============================================================
+WORK EXPERIENCE
+============================================================
+Research Analyst – Department of Nephrology, University of Cincinnati (Mar 2026 – Present)
+- Developing data pipelines (MySQL, Python, R, Power BI) for clinical outcomes research, improving computational efficiency, and accelerating publication timelines.
+- Maintaining documentation, version control, and tracking of research modules to ensure reproducibility and team alignment.
+
+Graduate Assistant – Carl H. Lindner College of Business (Aug 2025 – April 2026)
+- Automated student response analysis, cutting processing time from 3 hours to 2 minutes with Gen AI and Python utility.
+- Built end-to-end analytics pipelines on Databricks using SQL and Python to clean, transform, and analyze large datasets for business insights, improving reporting efficiency by 30%.
+
+Associate Consultant – Capgemini India Pvt. Ltd. (Nov 2024 – Aug 2025)
+Project – Wabtec Railroad, USA
+- Led a team of 10 in Eggplant script creation regression, completing the task within the stipulated time frame.
+- Achieved a high Net Promoter Score (NPS) of 4.95/5 for the successful completion of the project.
+- Engineered RAG "Ask Adam" ChatBot using Gemini API to turbocharge HR query handling, slashing consultation time by 60% and transforming employee support into a self-serve experience.
+
+Senior Analyst – Capgemini India Pvt. Ltd. (Aug 2022 – Nov 2024)
+Project – Wabtec Railroad, USA
+- Consulted cross-functional teams across Sales, Finance, and Project Management to design end-to-end BI solutions, automating ETL pipelines and delivering scalable Power BI dashboards that reduced manual reporting by 80% and accelerated key decision-making.
+- Leveraged advanced data analysis to identify and rectify product defects, resulting in a 30% increase in overall quality.
+- Executed CLM-based analyses on previous data sets to assess product vulnerabilities, implementing a Generative AI POC that reduced the working time by 40%, enhancing efficiency.
+- Awarded for innovation by creating a GenAI Python utility using Llama API that cut proofreading time from 15 minutes to 1 minute.
+- Developed stakeholder-specific Tableau dashboards that improved visibility into resource utilization, accelerating decision-making and driving a 30% gain in operational responsiveness.
+
+============================================================
+SKILLS
+============================================================
+Technical: Python (Statistical Modelling, Numpy, Pandas), SQL (BigQuery, SQL Server Management), ETL Pipeline, R programming, MS Office, Dify GenAI Automation, Canva, SDLC, Tableau, Power BI, Databricks, AWS (S3, EC2, Lambda), Optimization Techniques, GitHub, Advanced Excel.
+
+Project Management: Leadership Capabilities, Jira, Agile, Notion, Whimsical, Market assessment, Persona Classification, Lean Six Sigma (DMAIC), Process Mapping, KPI Design, Root Cause Analysis.
+
+Soft Skills: Business Presentation, Analytical Skills, Adaptability, Innovative Thinking.
