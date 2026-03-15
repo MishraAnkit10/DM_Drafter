@@ -1,46 +1,91 @@
 # DM Drafter — Cold Outreach Message Generator
 
-A full-stack chatbot that reads your resume and a job description, then generates personalized cold DMs, LinkedIn messages, or emails using Azure OpenAI.
+AI-powered cold outreach DM generator — paste a job description, get a personalized LinkedIn DM, email, or Twitter message tailored to your resume. Built with React, FastAPI, and Groq (Llama 3.3).
+
+## How It Works
+
+1. **Your resume** is pre-loaded as a knowledge file (`resume.txt`)
+2. **Paste a job description** or upload a file (.txt, .pdf, .docx)
+3. **Choose your options** — tone, message type, recipient role, company name
+4. **Get a personalized message** that matches your skills to the JD with a clear call-to-action
 
 ## Architecture
 
 ```
-Frontend (React/Vite)  →  Backend (FastAPI)  →  Azure OpenAI (GPT-4o-mini)
-Azure Static Web Apps      Azure App Service       LLM API
-      (free)                  (F1 free)           (~$0.15/1M tokens)
+Frontend (React/Vite)  →  Backend (FastAPI)  →  Groq API (Llama 3.3 70B)
+   localhost:5173          localhost:8000          Free tier
 ```
 
----
+## Features
 
-## Local Development
+- **3 message types:** LinkedIn DM, Email (with subject line), Twitter DM (under 280 chars)
+- **3 tone options:** Professional, Friendly, Bold
+- **File upload:** Drag-and-drop .txt, .pdf, or .docx job descriptions
+- **Copy to clipboard** with one click
+- **Regenerate** to get a different version
+- **Dark theme** with clean, modern UI
+- **Mobile responsive**
 
-### 1. Clone and set up the backend
+## Quick Start
+
+### Prerequisites
+
+- Python 3.10+
+- Node.js 18+
+- A free Groq API key from https://console.groq.com/keys
+
+### 1. Clone the repo
+
+```bash
+git clone https://github.com/MishraAnkit10/DM_Drafter.git
+cd DM_Drafter
+```
+
+### 2. Set up the backend
 
 ```bash
 cd backend
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
 
-# Create your .env from the template
-cp .env.example .env
-# Edit .env with your Azure OpenAI credentials
+# Activate virtual environment
+# Windows:
+venv\Scripts\activate
+# Mac/Linux:
+source venv/bin/activate
+
+pip install -r requirements.txt
 ```
 
-### 2. Replace the resume
+Create your `.env` file:
 
-Open `backend/app/knowledge/resume.txt` and replace the placeholder with your actual resume content.
+```bash
+cp .env.example .env
+```
 
-### 3. Start the backend
+Edit `.env` and add your Groq API key:
+
+```
+GROQ_API_KEY=your-groq-api-key-here
+GROQ_MODEL=llama-3.3-70b-versatile
+ALLOWED_ORIGINS=http://localhost:5173
+```
+
+### 3. Add your resume
+
+Replace `backend/app/knowledge/resume.txt` with your own resume in plain text format.
+
+### 4. Start the backend
 
 ```bash
 cd backend
 uvicorn app.main:app --reload --port 8000
 ```
 
-Test it: `curl http://localhost:8000/api/health`
+Test it: open http://localhost:8000/api/health — you should see `{"status": "healthy", "resume_loaded": true}`.
 
-### 4. Start the frontend
+### 5. Start the frontend
+
+Open a new terminal:
 
 ```bash
 cd frontend
@@ -48,243 +93,40 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 — the Vite dev server proxies `/api` requests to the backend automatically.
+### 6. Use it
 
----
+Open http://localhost:5173, paste a job description, and generate your DM!
 
-## Azure Deployment Guide
+## API Endpoints
 
-### Part 1: Prerequisites
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/health` | Health check — confirms resume is loaded |
+| `POST` | `/api/generate-dm` | Generate a DM from JSON body |
+| `POST` | `/api/upload-jd` | Upload and parse a JD file |
 
-1. **Azure account** — Sign up at https://azure.microsoft.com/free/students/ (students get $100 free credits) or https://azure.microsoft.com/free/ ($200 credits for 30 days).
+### Generate DM — Request Body
 
-2. **Install Azure CLI:**
-   ```bash
-   # macOS
-   brew install azure-cli
-
-   # Windows (PowerShell)
-   winget install Microsoft.AzureCLI
-
-   # Linux
-   curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
-   ```
-
-3. **Login:**
-   ```bash
-   az login
-   ```
-
-4. **Ensure you have:** Node.js 18+, Python 3.10+, Git.
-
----
-
-### Part 2: Set Up Azure OpenAI
-
-1. **Create an Azure OpenAI resource:**
-   ```bash
-   az cognitiveservices account create \
-     --name dm-chatbot-openai \
-     --resource-group dm-chatbot-rg \
-     --kind OpenAI \
-     --sku S0 \
-     --location eastus \
-     --yes
-   ```
-   > **Tip:** If `eastus` isn't available, try `eastus2`, `swedencentral`, or `canadaeast`.
-
-   > **Note:** You may need to request access first at https://aka.ms/oai/access. Approval is usually instant for students.
-
-2. **Deploy a model:**
-   ```bash
-   az cognitiveservices account deployment create \
-     --name dm-chatbot-openai \
-     --resource-group dm-chatbot-rg \
-     --deployment-name gpt-4o-mini \
-     --model-name gpt-4o-mini \
-     --model-version "2024-07-18" \
-     --model-format OpenAI \
-     --sku-capacity 1 \
-     --sku-name Standard
-   ```
-   > **Cost:** GPT-4o-mini is ~$0.15 per 1M input tokens, ~$0.60 per 1M output tokens. Each DM uses roughly 2K tokens total, so **1,000 DMs ≈ $0.30–$1.20**. Very affordable on free credits.
-
-3. **Get your credentials:**
-   ```bash
-   # Endpoint
-   az cognitiveservices account show \
-     --name dm-chatbot-openai \
-     --resource-group dm-chatbot-rg \
-     --query properties.endpoint -o tsv
-
-   # API Key
-   az cognitiveservices account keys list \
-     --name dm-chatbot-openai \
-     --resource-group dm-chatbot-rg \
-     --query key1 -o tsv
-   ```
-
-   Save these — you'll need them in Part 3.
-
----
-
-### Part 3: Deploy Backend to Azure App Service
-
-1. **Create a resource group** (skip if you already created one above):
-   ```bash
-   az group create --name dm-chatbot-rg --location eastus
-   ```
-
-2. **Create the App Service (free tier):**
-   ```bash
-   cd backend
-
-   az webapp up \
-     --name dm-chatbot-api \
-     --resource-group dm-chatbot-rg \
-     --runtime "PYTHON:3.10" \
-     --sku F1 \
-     --location eastus
-   ```
-   > The `--sku F1` flag ensures you're on the **free tier**. The app URL will be `https://dm-chatbot-api.azurewebsites.net`.
-
-3. **Set the startup command:**
-   ```bash
-   az webapp config set \
-     --name dm-chatbot-api \
-     --resource-group dm-chatbot-rg \
-     --startup-file "startup.sh"
-   ```
-
-4. **Configure environment variables:**
-   ```bash
-   az webapp config appsettings set \
-     --name dm-chatbot-api \
-     --resource-group dm-chatbot-rg \
-     --settings \
-       AZURE_OPENAI_ENDPOINT="https://dm-chatbot-openai.openai.azure.com/" \
-       AZURE_OPENAI_API_KEY="your-key-here" \
-       AZURE_OPENAI_DEPLOYMENT_NAME="gpt-4o-mini" \
-       AZURE_OPENAI_API_VERSION="2024-06-01" \
-       ALLOWED_ORIGINS="https://your-frontend-url.azurestaticapps.net"
-   ```
-
-5. **Test the health endpoint:**
-   ```bash
-   curl https://dm-chatbot-api.azurewebsites.net/api/health
-   ```
-   You should see `{"status": "healthy", "resume_loaded": true, ...}`.
-
----
-
-### Part 4: Deploy Frontend to Azure Static Web Apps
-
-1. **Build the frontend for production:**
-   ```bash
-   cd frontend
-
-   # Create .env.production with your backend URL
-   echo "VITE_API_URL=https://dm-chatbot-api.azurewebsites.net" > .env.production
-
-   npm install
-   npm run build
-   ```
-
-2. **Install the Static Web Apps CLI:**
-   ```bash
-   npm install -g @azure/static-web-apps-cli
-   ```
-
-3. **Create the Static Web App resource:**
-   ```bash
-   az staticwebapp create \
-     --name dm-chatbot-frontend \
-     --resource-group dm-chatbot-rg \
-     --location eastus2
-   ```
-
-4. **Get the deployment token:**
-   ```bash
-   az staticwebapp secrets list \
-     --name dm-chatbot-frontend \
-     --resource-group dm-chatbot-rg \
-     --query properties.apiKey -o tsv
-   ```
-
-5. **Deploy:**
-   ```bash
-   cd frontend
-   swa deploy ./dist \
-     --deployment-token <your-token-here> \
-     --env production
-   ```
-
-6. **Get your frontend URL:**
-   ```bash
-   az staticwebapp show \
-     --name dm-chatbot-frontend \
-     --resource-group dm-chatbot-rg \
-     --query defaultHostname -o tsv
-   ```
-
----
-
-### Part 5: Connect Everything
-
-1. **Update backend CORS** with your actual frontend URL:
-   ```bash
-   az webapp config appsettings set \
-     --name dm-chatbot-api \
-     --resource-group dm-chatbot-rg \
-     --settings ALLOWED_ORIGINS="https://dm-chatbot-frontend.azurestaticapps.net"
-   ```
-
-2. **Test end-to-end:** Open your Static Web App URL, paste a job description, and generate a DM.
-
-3. **Update your resume:** Edit `backend/app/knowledge/resume.txt`, then redeploy:
-   ```bash
-   cd backend
-   az webapp up --name dm-chatbot-api --resource-group dm-chatbot-rg
-   ```
-
----
-
-### Part 6: Cost Management
-
-| Service | Cost |
-|---------|------|
-| App Service (F1) | **Free** |
-| Static Web Apps | **Free** |
-| Azure OpenAI (GPT-4o-mini) | ~$0.15–$0.60 / 1M tokens |
-
-**To monitor spending:**
-```bash
-az consumption usage list --query "[].{Service:instanceName, Cost:pretaxCost}" -o table
+```json
+{
+  "jd_text": "We are looking for a Senior Data Analyst...",
+  "tone": "Professional",
+  "message_type": "LinkedIn DM",
+  "recipient_role": "Hiring Manager",
+  "company_name": "Google"
+}
 ```
-
-**Set a budget alert:**
-1. Go to Azure Portal → Cost Management + Billing → Budgets
-2. Create a budget (e.g., $5/month)
-3. Set alerts at 50%, 80%, 100%
-
-**Tips to stay within free credits:**
-- Use GPT-4o-mini instead of GPT-4o (10x cheaper)
-- The F1 App Service tier has 60 min/day compute — plenty for personal use
-- Static Web Apps free tier includes 100 GB bandwidth/month
-- Delete resources you're not using: `az group delete --name dm-chatbot-rg`
-
----
 
 ## Project Structure
 
 ```
-dm-chatbot/
+DM_Drafter/
 ├── backend/
 │   ├── app/
 │   │   ├── __init__.py
 │   │   ├── main.py           # FastAPI app, routes, CORS
 │   │   ├── config.py          # Environment variable loader
-│   │   ├── llm.py             # Azure OpenAI integration
+│   │   ├── llm.py             # Groq API integration (Llama 3.3)
 │   │   ├── parser.py          # File upload parser (.txt/.pdf/.docx)
 │   │   ├── prompts.py         # System + user prompt templates
 │   │   └── knowledge/
@@ -310,11 +152,38 @@ dm-chatbot/
 └── README.md
 ```
 
----
+## Tech Stack
 
-## Extending Later
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 18, Vite |
+| Backend | Python, FastAPI |
+| LLM | Groq API (Llama 3.3 70B Versatile) |
+| File Parsing | PyPDF2, python-docx |
+| Styling | Custom CSS, dark theme |
 
-- **Conversation history:** Add Azure Cosmos DB (free tier: 1000 RU/s)
-- **Authentication:** Azure AD B2C for login
-- **Multiple resumes:** Let users switch between resume profiles
-- **Analytics:** Track which JDs produce the best DMs
+## Swapping the LLM
+
+The backend uses the OpenAI-compatible SDK pointed at Groq. To switch to another provider, edit `backend/app/llm.py` and `backend/app/config.py`:
+
+- **OpenAI:** Change `base_url` to `https://api.openai.com/v1` and use your OpenAI key
+- **Azure OpenAI:** Use the `AzureOpenAI` client from the `openai` SDK
+- **Any OpenAI-compatible API:** Just change the `base_url` and API key
+
+## Deployment
+
+The app can be deployed to any cloud provider. For Azure (with student credits):
+
+- **Backend:** Azure App Service (F1 free tier) — `az webapp up`
+- **Frontend:** Azure Static Web Apps (free) — build with `npm run build`, deploy the `dist` folder
+
+## Future Enhancements
+
+- Conversation history with database storage
+- Multiple resume profiles for different job types
+- Authentication for multi-user support
+- Analytics to track which JDs produce the best responses
+
+## License
+
+MIT
